@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Reverie · Library study</title>
+<style>
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+:root { color-scheme:dark; --ink:#10101d; --dim:#bdbbd1; --gold:#ffdda7 }
+body { margin:0; background:radial-gradient(ellipse at 60% 0%, #25203d, transparent 65%), var(--ink);
+  color:#fff7ed; min-height:100vh; font:16px/1.5 system-ui,sans-serif }
+header,main,footer { width:min(90%,1320px); margin:auto }
+header,footer,.bar,.row,.actions { display:flex; align-items:center; gap:1rem; flex-wrap:wrap }
+header,footer,.bar { justify-content:space-between; padding:1.4rem 0 }
+header,.bar { gap:.5rem }
+.logo { display:flex; align-items:center; gap:.7rem; font:normal 1.85rem Georgia,serif; letter-spacing:.04em }
+.logo svg { width:38px; fill:var(--gold) }
+label,button { min-height:44px; cursor:pointer; color:inherit; font:inherit }
+label { display:flex; align-items:center; gap:.5rem }
+input { width:1.1rem; height:1.1rem; accent-color:var(--gold); margin:0 }
+button { border:0; background:none; padding:0 }
+button:focus-visible,input:focus-visible { outline:3px solid white; outline-offset:4px }
+.hero { isolation:isolate; position:relative; overflow:hidden; border-radius:20px; background:#141428;
+  border:1px solid #ffffff20; display:flex; align-items:center; min-height:clamp(365px,34vw,490px) }
+.hero:before { position:absolute; z-index:-1; inset:0; content:"";
+  background:linear-gradient(90deg,#111125 10%,#111125eb 25%,transparent 66%) }
+.hero .picture { position:absolute; inset:0 0 0 auto; width:79%; height:100%; z-index:-2 }
+.picture { position:relative; display:grid; place-items:center; aspect-ratio:7/4; overflow:hidden;
+  background:radial-gradient(circle at 55% 35%,#474265,#24213b); font:italic 2.6rem Georgia,serif; color:#e4d0b2 }
+.picture span { display:grid; place-items:center; width:1.85em; height:1.85em; border-radius:50%;
+  border:1px solid #ffdda74f; outline:1px solid #ffdda71f; outline-offset:6px }
+.hero .picture span { margin-left:30%; font-size:clamp(4rem,9vw,9rem) }
+canvas { position:absolute; width:100%; height:100%; object-fit:cover }
+.info { padding:2.2rem 4.5%; width:56% }
+.kicker, .offline { font-size:.73rem; font-weight:650; text-transform:uppercase; letter-spacing:.16em; color:var(--gold) }
+.offline { color:#b3e6d7; margin-right:1rem }
+.offline:before { content:""; background:currentColor; display:inline-block; border-radius:50%; width:7px; height:7px; margin:0 .5rem 1px 0 }
+h1,h2,h3,p { margin:0 }
+h1,h2,h3,.name { font-family:Georgia,serif; font-weight:normal; line-height:1.08 }
+h1 { font-size:clamp(2.6rem,5.2vw,5rem); letter-spacing:-.035em; margin:.7rem 0 1rem; text-wrap:balance }
+h2 { font-size:2rem }
+h3 { font-size:1.4rem }
+#story { max-width:37ch; color:#ebe6f8; text-wrap:pretty; text-shadow:0 2px 8px #000 }
+.actions { margin-top:1.7rem; gap:.8rem }
+#star { padding:.6rem 1.1rem; border-radius:3rem; color:#23192b; background:var(--gold); font-weight:650 }
+#star:hover { background:#fff }
+#source,footer,label,.system,.row { color:var(--dim); font-size:.875rem }
+#source { text-shadow:0 1px 3px #111125 }
+.bar { margin:.5rem 0 0 }
+.row { gap:.25rem }
+.row button { border-radius:3rem; padding:.5rem 1rem }
+.row button:hover,.row button[aria-pressed=true] { color:white; background:#ffffff17 }
+#shelf { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(14px,1.7vw,28px) }
+.tile { text-align:left; align-self:start; border-radius:.7rem }
+.tile .picture { border-radius:.7rem; margin:0 0 .95rem }
+.tile[aria-pressed=true] .picture,.tile:hover .picture { outline:2px solid var(--gold); outline-offset:4px }
+.tile[aria-pressed=true] .name { color:var(--gold) }
+.name,.system { display:block }
+.name { font-size:clamp(1.2rem,1.7vw,1.55rem) }
+.system { margin-top:.35rem }
+#empty { grid-column:1/-1; padding:2rem 0; text-align:center }
+footer { margin-top:2rem; border-top:1px solid #353345 }
+@media (max-width:900px) {
+  #shelf { grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:1.5rem }
+  .info { width:62% }
+}
+@media (max-width:700px) {
+  #shelf { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .hero { display:block }
+  .hero:before { background:linear-gradient(transparent 28vw,#141428 51vw) }
+  .hero .picture { inset:0 0 auto; width:100%; height:auto }
+  .hero .picture span { margin:0 0 18% }
+  .info { width:100%; padding:38vw 1.2rem 1.35rem }
+  .actions { margin-top:1rem }
+  .bar { display:block }
+  .row { margin-top:.8rem; justify-content:space-between; gap:0 }
+  .row button { padding:.5rem clamp(.3rem,2vw,.85rem); font-size:clamp(.75rem,3.6vw,.9rem) }
+  .offline { display:none }
+  header .row { margin:0 }
+  .logo { font-size:1.5rem; gap:.3rem }
+  .logo svg { width:31px }
+  .kicker { font-size:.68rem; letter-spacing:.1em; text-shadow:0 1px 4px black }
+  h1 { font-size:2.25rem }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 44 44" aria-hidden="true">
+      <path d="M22 2a20 20 0 1 0 20 23A18 18 0 0 1 22 2"/>
+      <path d="M29 2Q29 13 18 14Q29 15 29 26Q30 15 41 14Q30 13 29 2"/>
+    </svg>Reverie
+  </div>
+  <div class="row">
+    <span class="offline">Offline demo</span>
+    <label><input type="checkbox" id="bare"> Hide artwork</label>
+  </div>
+</header>
+<main>
+  <noscript>Enable JavaScript to explore the fictional library offline.</noscript>
+  <section class="hero" aria-label="Selected game">
+    <div class="info">
+      <div aria-live="polite" aria-atomic="true">
+        <p class="kicker" id="meta"></p>
+        <h1></h1>
+        <p id="story"></p>
+      </div>
+      <div class="actions">
+        <button id="star"></button>
+        <span id="source"></span>
+      </div>
+    </div>
+  </section>
+  <section aria-label="Library">
+    <div class="bar">
+      <h2>Library</h2>
+      <div class="row" id="filters" role="group" aria-label="Collections">
+        <button>All</button><button>Favorites</button><button>Console</button><button>Handheld</button>
+      </div>
+    </div>
+    <div id="shelf"></div>
+  </section>
+</main>
+<footer><span>Offline design study · Fictional games</span><span>Changes reset on reload</span></footer>
+<script>
+// All examples and landscapes are synthetic. No game or host data enters this page.
+const games = [
+  { title:"Lantern Strait", system:"Console", year:1997, genre:"Adventure", hue:0,
+    story:"Carry the last light of summer across a sleeping sea. Each island remembers a different sky." },
+  { title:"Ember Atlas", system:"Handheld", year:2001, genre:"Puzzle", hue:94,
+    story:"Fold a map until the valleys meet and the caravan can follow the setting sun." },
+  { title:"Glass Current", system:"Console", year:1995, genre:"Racing", hue:-74,
+    story:"Steer a mirrored sailboat through the flooded spires before the green tide rises." },
+  { title:"Iris Signal", system:"Handheld", year:1999, genre:"Mystery", hue:44,
+    story:"Tune a pocket radio to the voices of stars that disappeared a thousand years ago." },
+  { title:"Stillreach", system:"Handheld" }
+];
+const favorites = new Set([games[2]]);
+const find = selector => document.querySelector(selector);
+const shelf = find("#shelf");
+const filters = [...find("#filters").children];
+let active = games[0];
+let collection = "All";
+
+// One seeded nocturne per illustrated example. Render once, then copy for thumbnails.
+function landscape(index) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1400;
+  canvas.height = 800;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  let seed = 409 + 19 * index;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  function disk(x,y,r,color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fill();
+  }
+  function polygon(points,color) {
+    ctx.beginPath();
+    for (const [x,y] of points) ctx.lineTo(x,y);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  const sky = ctx.createLinearGradient(0,0,0,800);
+  ["#131539","#534785","#c686ae","#ffcc98","#a87da6","#52427c","#18162f"]
+    .forEach((color,i) => sky.addColorStop(i/6,color));
+  ctx.fillStyle = sky;
+  ctx.fillRect(0,0,1400,800);
+  const x = [900,650,750,585][index], y = [273,320,220,270][index];
+  for (let i=0; i<370; i++) disk(random()*1400, random()*395, random()*2, "#fff8e2aa");
+  for (let i=0; i<12; i++) {
+    const a = random()*1400, b = random()*310;
+    polygon([[a,b-11],[a+2,b-2],[a+8,b],[a+2,b+2],[a,b+11],[a-2,b+2],[a-8,b],[a-2,b-2]],"#fff8de");
+  }
+  for (const r of [330,220,160,120]) disk(x,y,r,"#ffdaaa17");
+  disk(x,y,[93,145,75,102][index],"#fff1c7");
+  if (index===2) disk(x-29,y-23,71,"#8f749d");
+  ctx.strokeStyle = "#fff8d788";
+  ctx.beginPath();
+  ctx.ellipse(x,y,251,56,index%2?0.31:-0.42,0,Math.PI*2);
+  ctx.stroke();
+  // Wind, distant peaks and scattered reflections
+  for (let i=0;i<42;i++) {
+    const a=random()*1400,b=200+random()*230;
+    polygon([[a-210,b],[a,b-random()*12],[a+110,b]],"#ffe5d639");
+  }
+  const ridge = (a,base,amplitude) => base + amplitude *
+    (Math.sin(a/102+index) + 0.35*Math.sin(a/38) + 0.14*Math.sin(a/13));
+  ["#997295","#6c557e","#47396a"].forEach((color,i) => {
+    const points = [[0,472],[1400,472]];
+    for (let a=1400; a>=0; a-=5)
+      points.push([a,Math.min(472,ridge(a+109*i,386+35*i,47)+random()*8)]);
+    polygon(points,color);
+  });
+  for (let i=0; i<650; i++) {
+    const a=random()*1400, b=475+random()*300;
+    ctx.fillStyle = Math.abs(a-x) < random()*(b-370) ? "#ffecd983" : "#efd2ff35";
+    ctx.fillRect(a,b,random()*64,random()*3);
+  }
+  // A beacon with a narrow gold window on a dark headland
+  const beacon = [1125,380,1080,960][index], top = [355,325,370,290][index];
+  const ink = "#18152e";
+  polygon([[beacon-27,530],[beacon-12,top],[beacon+12,top],[beacon+26,530]], ink);
+  ctx.fillStyle="#fff0a7";
+  ctx.fillRect(beacon-12,top,24,22);
+  disk(beacon,top+9,36,"#ffd99730");
+  polygon([[beacon-22,top],[beacon,top-32],[beacon+22,top]],ink);
+  const bank = [[0,800],[1400,800]];
+  for (let a=1400;a>=0;a-=5) {
+    const height = ridge(a,472+Math.abs(a-beacon)*.57,27) + random()*6;
+    bank.push([a,height]);
+    if (Math.abs(a-beacon)<50 || random()>.46) continue;
+    const h = random()*(35+Math.abs(a-beacon)*.39);
+    for(let j=0;j<5;j++) {
+      const half = h*(.05+j*.027), base = height-h*(.62-j*.17);
+      polygon([[a-half,base],[a,base-h*.4],[a+half,base]],ink);
+    }
+  }
+  polygon(bank,ink);
+  return canvas;
+}
+const paintings = games.map((game,i) => game.hue == null ? null : landscape(i));
+function picture(game,thumbnail=false) {
+  const frame = document.createElement("span");
+  frame.className = "picture";
+  frame.setAttribute("aria-hidden","true");
+  const original = paintings[games.indexOf(game)];
+  const copy = original?.cloneNode();
+  if (thumbnail && copy) {
+    copy.width = 560;
+    copy.height = 320;
+  }
+  const ctx = copy && !find("#bare").checked && copy.getContext("2d");
+  if (!ctx) {
+    const initials = document.createElement("span");
+    initials.textContent = game.title.split(" ").map(word=>word[0]).join("");
+    frame.append(initials);
+  } else {
+    ctx.drawImage(original,0,0,copy.width,copy.height);
+    copy.style.filter = "hue-rotate("+game.hue+"deg)";
+    frame.append(copy);
+  }
+  return frame;
+}
+
+function select(game) {
+  active = game;
+  const hero = find(".hero");
+  hero.hidden = !active;
+  if (!active) return;
+  hero.querySelector(".picture")?.remove();
+  hero.prepend(picture(game));
+  find("h1").textContent = game.title;
+  find("#meta").textContent = [game.system,game.genre,game.year].filter(Boolean).join("  ·  ");
+  find("#story").textContent = game.story || "No description available offline.";
+  find("#source").textContent = find("#bare").checked ? "Artwork hidden"
+    : hero.querySelector("canvas") ? "Sample artwork" : "No local cover";
+  find("#star").textContent = favorites.has(game) ? "★  Remove favorite" : "☆  Add to favorites";
+  for (const tile of shelf.querySelectorAll("button"))
+    tile.setAttribute("aria-pressed", tile.value === game.title);
+}
+function render() {
+  for (const button of filters)
+    button.setAttribute("aria-pressed",button.textContent === collection);
+  const visible = games.filter(game => collection === "All" ||
+    (collection === "Favorites" ? favorites.has(game) : game.system === collection));
+  shelf.replaceChildren();
+  for (const game of visible) {
+    const tile = document.createElement("button");
+    tile.className = "tile";
+    tile.value = game.title;
+    const title = document.createElement("span");
+    title.className = "name";
+    title.textContent = game.title;
+    const system = document.createElement("span");
+    system.className = "system";
+    system.textContent = game.system + (favorites.has(game) ? "  ·  ★" : "");
+    tile.append(picture(game,true),title,system);
+    tile.onclick = () => {
+      select(game);
+      if (find(".hero").getBoundingClientRect().top < 0) {
+        find("#star").focus({preventScroll:true});
+        find(".hero").scrollIntoView({block:"start"});
+      }
+    };
+    shelf.append(tile);
+  }
+  if (!visible.length) {
+    const empty = document.createElement("p");
+    empty.id = "empty";
+    empty.setAttribute("role","status");
+    empty.textContent = "No favorites yet. Choose All to find a game.";
+    shelf.append(empty);
+  }
+  select(visible.includes(active) ? active : visible[0]);
+}
+for (const button of filters) button.onclick = () => {
+  collection = button.textContent;
+  render();
+};
+find("#star").onclick = () => {
+  if (favorites.has(active)) favorites.delete(active);
+  else favorites.add(active);
+  render();
+  if (!active) filters[0].focus();
+};
+find("#bare").onchange = render;
+render();
+</script>
+</body>
+</html>
