@@ -29,6 +29,14 @@ quotes or control characters. Keep other writers away during setup.
 These checks assume a trusted local filesystem. Keep the entire library
 outside the checkout even with the Git ignore rules.
 
+Both commands check the current user's ability to list and traverse existing
+mount directories and write to the four writable ones. If access fails,
+`init` stops before creating missing folders. Check the named directory,
+disk mount and account first. A complete layout can have a read-only parent.
+The check leaves existing files untouched. It cannot verify each save's
+permissions, available space or the container's user mapping. If creation
+itself is interrupted, check any new folders before repeating `init`.
+
 ## Mount contract
 
 | Host under `$REVERIE_HOME` | Container | Access | Restore policy |
@@ -52,10 +60,11 @@ individual system from starting.
 
 The plan targets a local Docker engine with matching numeric user and group
 IDs. Check traversal and access for existing directories. On systems with
-UID remapping, SELinux or network storage, confirm actual container access
-on disposable data first. Avoid granting world write access or recursively
-changing ownership. Direct cores to the explicit save and state mounts.
-A core that only saves alongside a ROM needs separate integration.
+supplementary group access, UID remapping, SELinux or network storage,
+confirm actual container access on disposable data first. Avoid granting
+world write access or recursively changing ownership. Direct cores to the
+explicit save and state mounts. A core that only saves alongside a ROM needs
+separate integration.
 
 ## Back up and move
 

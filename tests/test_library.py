@@ -1,7 +1,9 @@
+import os
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from tools.library import READ_ONLY, WRITABLE, SOURCE, docker_args, prepare
 
@@ -75,6 +77,40 @@ class LibraryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.init()
         self.assertEqual(list(self.root.iterdir()), [conflict])
+
+    def test_late_access_failure_leaves_missing_folders_and_saves_alone(self):
+        saves = self.root / "saves"
+        saves.mkdir(parents=True)
+        progress = saves / "progress"
+        progress.write_bytes(b"keep me")
+
+        # Simulate a read-only disk even on a privileged test runner.
+        def read_only(path, mode):
+            return not (path == saves and mode & os.W_OK)
+
+        with patch("tools.library.os.access", side_effect=read_only):
+            with self.assertRaisesRegex(ValueError, "cannot write.*saves"):
+                self.init()
+        self.assertEqual(list(self.root.iterdir()), [saves])
+        self.assertEqual(progress.read_bytes(), b"keep me")
+
+    def test_complete_layout_needs_no_writes_to_root_or_inputs(self):
+        self.init()
+        for path in [self.root, *(self.root / name for name in READ_ONLY)]:
+            self.addCleanup(path.chmod, 0o700)
+            path.chmod(0o500)
+        self.assertEqual(prepare(str(self.root)), self.root)
+        self.assertEqual(self.init(), self.root)
+
+    def test_plan_rejects_missing_input_and_output_permissions(self):
+        self.init()
+        for name, denied in [("bios", os.X_OK), ("media", os.R_OK), ("states", os.W_OK)]:
+            def allowed(path, mode):
+                return not (path.name == name and mode & denied)
+
+            with self.subTest(name=name), patch("tools.library.os.access", side_effect=allowed):
+                with self.assertRaisesRegex(ValueError, name):
+                    prepare(str(self.root))
 
     def test_git_ignores_library_inputs(self):
         for name in ("roms", "ROMS", "bios", "BIOS", "firmware", "saves", "states"):
