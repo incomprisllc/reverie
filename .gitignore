@@ -216,3 +216,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Host-owned libraries and local runtime output. Keep the library outside Git.
+.reverie/
+reverie-data/
+[Rr][Oo][Mm][Ss]/
+[Bb][Ii][Oo][Ss]/
+[Ff]irmware/
+saves/
+states/
