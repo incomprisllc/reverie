@@ -31,15 +31,28 @@ def check_root(raw):
 def prepare(raw, *, create=False):
     root = check_root(raw)
     paths = [root] + [root / name for name in READ_ONLY + WRITABLE]
+    missing = []
     # Preflight every existing entry before creating even the first missing one.
     for path in paths:
         if path.is_symlink() or (path.exists() and not path.is_dir()):
             raise ValueError(f"expected a real directory: {path}")
-        if not create and not path.is_dir():
-            raise ValueError(f"missing directory: {path} (run init first)")
-    if create:
-        for path in paths:
-            path.mkdir(mode=0o700, exist_ok=True)
+        if not path.is_dir():
+            if not create:
+                raise ValueError(f"missing directory: {path} (run init first)")
+            missing.append(path)
+        elif path != root:
+            if not os.access(path, os.R_OK | os.X_OK):
+                raise ValueError(f"cannot list or traverse library directory: {path}")
+            if path.name in WRITABLE and not os.access(path, os.W_OK):
+                raise ValueError(f"cannot write to library directory: {path}")
+    if missing:
+        parent = missing[0].parent
+        if not os.access(parent, os.W_OK | os.X_OK):
+            raise ValueError(f"cannot create missing directories under: {parent}")
+        for path in missing:
+            path.mkdir(mode=0o700)
+            if not os.access(path, os.R_OK | os.W_OK | os.X_OK):
+                raise ValueError(f"check permissions and umask for new directory: {path}")
     return root
 
 

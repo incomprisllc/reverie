@@ -44,7 +44,8 @@ h2 { font-size:2rem }
 h3 { font-size:1.4rem }
 #story { max-width:37ch; color:#ebe6f8; text-wrap:pretty; text-shadow:0 2px 8px #000 }
 .actions { margin-top:1.7rem; gap:.8rem }
-#star { padding:.6rem 1.1rem; border-radius:3rem; color:#23192b; background:var(--gold); font-weight:650 }
+#star { padding:.6rem 1.1rem; border-radius:3rem; color:#23192b; background:var(--gold); font-weight:650;
+  scroll-margin-block:12px }
 #star:hover { background:#fff }
 #source,footer,label,.system,.row { color:var(--dim); font-size:.875rem }
 #source { text-shadow:0 1px 3px #111125 }
@@ -262,6 +263,8 @@ function select(game) {
   find("#source").textContent = find("#bare").checked ? "Artwork hidden"
     : hero.querySelector("canvas") ? "Sample artwork" : "No local cover";
   find("#star").textContent = favorites.has(game) ? "★  Remove favorite" : "☆  Add to favorites";
+  find("#star").setAttribute("aria-label", favorites.has(game)
+    ? "Remove favorite, " + game.title : "Add to favorites, " + game.title);
   for (const tile of shelf.querySelectorAll("button"))
     tile.setAttribute("aria-pressed", tile.value === game.title);
 }
@@ -275,6 +278,8 @@ function render() {
     const tile = document.createElement("button");
     tile.className = "tile";
     tile.value = game.title;
+    tile.setAttribute("aria-label", game.title + ", " + game.system +
+      (favorites.has(game) ? ", favorite" : ""));
     const title = document.createElement("span");
     title.className = "name";
     title.textContent = game.title;
@@ -287,6 +292,8 @@ function render() {
       if (find(".hero").getBoundingClientRect().top < 0) {
         find("#star").focus({preventScroll:true});
         find(".hero").scrollIntoView({block:"start"});
+        // A short landscape viewport can fit the title but clip the focused action.
+        find("#star").scrollIntoView({block:"nearest"});
       }
     };
     shelf.append(tile);

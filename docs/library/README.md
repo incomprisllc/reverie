@@ -22,7 +22,10 @@ behavior below is a proposal for implementation after runtime validation.
    **Hide artwork** to simulate all covers being unavailable. Text, favorites
    and navigation should still work. Clear the checkbox to restore the art.
 4. Repeat offline with Tab, Shift+Tab, Enter and Space, or touch controls.
-   Reload to reset the demonstration.
+   At 640 × 320, select a tile with Enter after scrolling down. The
+   favorite button and its focus outline should be visible. A screen reader
+   should identify the selected title in the button name and announce
+   favorites on their tiles. Reload to reset the demonstration.
 
 ## Look and feel
 

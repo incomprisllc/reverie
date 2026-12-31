@@ -49,7 +49,7 @@ def run(root, step):
 
 def main():
     with tempfile.TemporaryDirectory() as temp:
-        root = Path(temp).resolve() / "First library"
+        root = Path(temp).resolve() / "First library = Été"
         for name in ("roms", "bios", "media", "metadata"):
             (root / name).mkdir(parents=True)
             (root / name / "sample.txt").write_bytes(b"read me")
